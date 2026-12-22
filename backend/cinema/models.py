@@ -58,8 +58,6 @@ class Movie(models.Model):
         ]
 
     def __str__(self):
-        if self.release_date is None:
-            return self.title
         return f"{self.title}"
     
 
@@ -96,6 +94,10 @@ class Seat(models.Model):
 
 class Showtime(models.Model):
     
+    class ShowtimeExperience(models.TextChoices):
+        REGULAR = "regular", "Regular"
+        VIP = "vip", "VIP"
+    
     movie = models.ForeignKey(
         Movie,
         on_delete=models.PROTECT,
@@ -109,6 +111,22 @@ class Showtime(models.Model):
     )
     
     start_time = models.DateTimeField()
+    
+    price = models.DecimalField(max_digits=6, decimal_places=3)
+    
+    experience = models.CharField(
+        max_length=20,
+        choices=ShowtimeExperience.choices,
+        default=ShowtimeExperience.REGULAR,
+    )
+
+    class Meta:
+        constraints =[
+            models.CheckConstraint(
+                condition=Q(price__gt=0),
+                name="showtime_price_gt_0",
+            )
+        ]
     
     def __str__(self):
         return f"{self.movie} ({self.hall} at {self.start_time})"
