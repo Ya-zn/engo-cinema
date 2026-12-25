@@ -78,3 +78,32 @@ class BookingDetailTest(APITestCase):
         response = self.client.get(f"/api/showtimes/{self.showtime.id}/booking-view/")
 
         self.assertEqual(response.status_code, 404, response.data)
+
+    def test_seats_are_ordered_by_row_then_number(self):
+        seat_A10 = Seat.objects.create(
+            hall=self.hall,
+            row="A",
+            number=10
+        )
+        seat_A2 = Seat.objects.create(
+            hall=self.hall,
+            row="A",
+            number=2
+        )
+        Showtime_seat_A10= ShowtimeSeat.objects.create(
+            showtime=self.showtime,
+            seat=seat_A10,
+            status=ShowtimeSeat.Status.AVAILABLE
+        )
+        Showtime_seat_A2= ShowtimeSeat.objects.create(
+            showtime=self.showtime,
+            seat=seat_A2,
+            status=ShowtimeSeat.Status.AVAILABLE
+        )
+
+        response = self.client.get(f'/api/showtimes/{self.showtime.id}/booking-view/')
+
+        self.assertEqual(response.status_code, 200, response.data)
+        body = response.json()
+        labels = [f"{seat['row']}{seat['number']}" for seat in body["seats"]]
+        self.assertEqual(labels, ["A1", "A2", "A10", "B1", "C1"])
