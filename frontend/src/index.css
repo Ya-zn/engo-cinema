@@ -1,0 +1,192 @@
+@import 'tailwindcss';
+
+@theme {
+  --font-sans: 'Sofia Sans Variable', system-ui, sans-serif;
+  --font-display: 'Sofia Sans Extra Condensed Variable', 'Arial Narrow', sans-serif;
+
+  --color-room: #2a0c1b; /* velvet walls with the lights down */
+  --color-aisle: #19060f; /* the floor, and seats that are gone */
+  --color-velvet: #a83a5c; /* a seat you can take */
+  --color-dust: #dcb8c3; /* quiet text */
+  --color-paper: #fff1dc; /* main text */
+  --color-lamp: #ffe2a0; /* projector light: the showtime and your seats */
+}
+
+@layer base {
+  html {
+    background: var(--color-room);
+    color: var(--color-paper);
+    font-family: var(--font-sans);
+    line-height: 1.5;
+    -webkit-font-smoothing: antialiased;
+  }
+  :focus-visible {
+    outline: 3px solid var(--color-paper);
+    outline-offset: 3px;
+  }
+}
+
+@layer components {
+  .button {
+    min-height: 3rem;
+    padding: 0 1.5rem;
+    border-radius: 4px;
+    background: var(--color-lamp);
+    color: var(--color-aisle);
+    font-weight: 700;
+    cursor: pointer;
+  }
+  .button-dark {
+    background: var(--color-aisle);
+    color: var(--color-paper);
+  }
+  .button:disabled {
+    opacity: 0.45;
+    cursor: not-allowed;
+  }
+
+  /* The room: the film is on the screen, and its light falls on the seats. */
+  .room {
+    position: relative;
+    isolation: isolate;
+    overflow: clip; /* not hidden: focusing a seat could scroll a hidden box sideways */
+    padding: 0.5rem 0 2.5rem;
+    background: linear-gradient(var(--color-room), var(--color-aisle) 30%, var(--color-aisle) 78%, var(--color-room));
+  }
+  .screen {
+    position: relative;
+    width: min(46rem, 88%);
+    aspect-ratio: 5 / 1;
+    margin-inline: auto;
+    overflow: hidden;
+    background: var(--color-lamp);
+    clip-path: polygon(0 0, 100% 0, 94% 100%, 6% 100%);
+  }
+  .screen img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: 50% 38%;
+  }
+  .screen-light {
+    position: absolute;
+    z-index: -1;
+    inset: 0 0 auto;
+    width: min(60rem, 130%);
+    height: 40rem;
+    left: 50%;
+    translate: -50%;
+    background: radial-gradient(closest-side at 50% 34%, rgb(255 226 160 / 0.35), transparent);
+    mask-image: radial-gradient(ellipse 48% 62% at 50% 34%, #000, transparent);
+  }
+  .screen-light img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    filter: blur(48px) saturate(1.5);
+    opacity: 0.75;
+  }
+
+  .seat-scroll {
+    overflow-x: auto;
+    padding: 1.25rem 0.5rem 0.5rem;
+  }
+  .seat-row {
+    --seat: clamp(1.5rem, calc((100vw - 2.4rem - var(--columns) * 3px) / var(--columns)), 3.75rem);
+    display: grid;
+    grid-template-columns: 0.9rem repeat(var(--columns), var(--seat));
+    gap: 3px;
+    margin-bottom: 0.7rem;
+  }
+  .seat {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    min-height: 2.9rem;
+    border: 2px solid transparent;
+    border-radius: 9px 9px 3px 3px;
+    font-family: var(--font-display);
+    line-height: 1;
+    translate: 0 calc(var(--bend, 0) * -0.5rem);
+    touch-action: manipulation;
+  }
+  .seat-label {
+    font-size: 1.05rem;
+    font-weight: 700;
+  }
+  .seat-state {
+    margin-top: 2px;
+    font-size: clamp(0.65rem, 3.1vw, 0.78rem);
+    font-weight: 600;
+  }
+  .seat[data-state='available'] {
+    background: var(--color-velvet);
+    box-shadow: inset 0 -5px 0 rgb(25 6 15 / 0.35);
+    cursor: pointer;
+  }
+  .seat[data-state='selected'] {
+    background: var(--color-lamp);
+    border-color: var(--color-paper);
+    color: var(--color-aisle);
+    box-shadow: 0 0 18px rgb(255 226 160 / 0.6);
+    cursor: pointer;
+  }
+  .seat[data-state='held'] {
+    border: 2px dashed var(--color-dust);
+    background: var(--color-aisle);
+    color: var(--color-dust);
+    cursor: not-allowed;
+  }
+  .seat[data-state='booked'] {
+    border-color: #6d4453;
+    background: linear-gradient(to top right, transparent calc(50% - 1px), #6d4453 0 calc(50% + 1px), transparent 0)
+      var(--color-aisle);
+    color: #c59aa8;
+    cursor: not-allowed;
+  }
+  .seat-sample {
+    width: 1.9rem;
+    min-height: 1.9rem;
+    flex: none;
+    cursor: default !important;
+  }
+
+  .selection-bar {
+    position: fixed;
+    z-index: 10;
+    inset: auto 0 0;
+    padding: 0.8rem 1rem calc(0.8rem + env(safe-area-inset-bottom));
+    background: var(--color-lamp);
+    color: var(--color-aisle);
+  }
+  .selection-bar :focus-visible {
+    outline-color: var(--color-aisle);
+  }
+
+  @media (min-width: 40rem) {
+    .seat-row {
+      gap: 7px;
+      margin-bottom: 0.9rem;
+      --seat: clamp(2rem, calc((100vw - 5rem - var(--columns) * 7px) / var(--columns)), 3.75rem);
+    }
+    .seat {
+      min-height: 3.6rem;
+      border-radius: 13px 13px 4px 4px;
+      translate: 0 calc(var(--bend, 0) * -1rem);
+    }
+    .seat-label {
+      font-size: 1.4rem;
+    }
+    .seat-state {
+      font-size: 0.95rem;
+    }
+    .seat-sample {
+      min-height: 1.9rem;
+      border-radius: 8px 8px 3px 3px;
+    }
+    .selection-bar {
+      padding-inline: 2rem;
+    }
+  }
+}
