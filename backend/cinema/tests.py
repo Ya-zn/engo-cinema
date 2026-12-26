@@ -90,12 +90,12 @@ class BookingDetailTest(APITestCase):
             row="A",
             number=2
         )
-        Showtime_seat_A10= ShowtimeSeat.objects.create(
+        showtime_seat_A10= ShowtimeSeat.objects.create(
             showtime=self.showtime,
             seat=seat_A10,
             status=ShowtimeSeat.Status.AVAILABLE
         )
-        Showtime_seat_A2= ShowtimeSeat.objects.create(
+        showtime_seat_A2= ShowtimeSeat.objects.create(
             showtime=self.showtime,
             seat=seat_A2,
             status=ShowtimeSeat.Status.AVAILABLE

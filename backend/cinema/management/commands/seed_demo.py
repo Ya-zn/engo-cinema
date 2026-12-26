@@ -15,7 +15,15 @@ class Command(BaseCommand):
             movie, created = Movie.objects.update_or_create(
 
                 title = "The Odyssey",
-                defaults={'status': CatalogStatus.PUBLISHED, 'runtime_minutes':170}
+                defaults={
+                    'status': CatalogStatus.PUBLISHED,
+
+                    'runtime_minutes':170,
+
+                    'overview':'Following the Trojan War, Odysseus faces storms, gods, and monsters—including Polyphemus, the Sirens, Calypso, and the underworld—on his voyage back to Ithaca.',
+
+                    'poster_url':"http://localhost:5173/posters/the-odyssey.svg"
+                    }
             )
 
             hall, created = Hall.objects.get_or_create(
