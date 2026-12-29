@@ -27,7 +27,9 @@ INSTALLED_APPS = [
     'django.contrib.staticfiles',
     'accounts',
     'cinema',
+    'bookings',
     'rest_framework',
+    
 ]
 
 MIDDLEWARE = [
