@@ -10,7 +10,13 @@ class SeatsNotFound(Exception):
 class SeatsUnavailable(Exception):
     pass
 
+class ShowtimeStarted(Exception):
+    pass
+
 def hold_seats(user, showtime, showtime_seat_ids):
+
+    if showtime.start_time < timezone.now():
+        raise ShowtimeStarted("This showtime has already started")
 
     with transaction.atomic():
 

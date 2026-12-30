@@ -5,7 +5,7 @@ from cinema.models import Movie, Hall, ShowtimeSeat, Showtime, Seat, CatalogStat
 from django.utils import timezone
 from datetime import timedelta
 from decimal import Decimal
-from .services import hold_seats, SeatsUnavailable, SeatsNotFound
+from .services import hold_seats, SeatsUnavailable, SeatsNotFound, ShowtimeStarted
 
 class HoldSeatsTest(TestCase):
 
@@ -139,3 +139,17 @@ class HoldSeatsTest(TestCase):
             hold_seats(self.user, self.showtime, [showtime_seat_B1.pk])
 
         self.assertEqual(Booking.objects.count(), 0)
+
+
+    def test_started_showtime_is_rejected(self):
+
+        self.showtime.start_time = timezone.now() - timedelta(hours=1)
+        self.showtime.save(update_fields=['start_time'])
+
+        with self.assertRaises(ShowtimeStarted):
+            hold_seats(self.user, self.showtime, [self.showtimes_seat_A1.pk])
+
+        self.showtimes_seat_A1.refresh_from_db()
+        self.assertEqual(self.showtimes_seat_A1.status, ShowtimeSeat.Status.AVAILABLE)
+        self.assertEqual(Booking.objects.count(), 0)
+        
